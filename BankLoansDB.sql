@@ -1,6 +1,6 @@
 ﻿-- Курсова работа: Система за управление на банкови кредити
 -- MS SQL Server
--- Създаване на база данни, без изтриване на съществуващи данни.
+
 IF DB_ID(N'BankLoansDB') IS NULL
     CREATE DATABASE BankLoansDB;
 GO
@@ -8,7 +8,6 @@ GO
 USE BankLoansDB;
 GO
 
--- Единствена таблица в базата данни.
 IF OBJECT_ID(N'dbo.Loans', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Loans (
@@ -21,7 +20,7 @@ BEGIN
         Status NVARCHAR(30) NOT NULL
     );
 
-    -- Изцяло измислени тестови данни. Сумите са в EUR.
+    
     INSERT INTO dbo.Loans
         (ClientName, LoanType, Amount, InterestRate, TermMonths, Status)
     VALUES
@@ -34,7 +33,6 @@ BEGIN
 END;
 GO
 
--- Проверка на резултата.
 SELECT LoanID, ClientName, LoanType, Amount, InterestRate, TermMonths, Status
 FROM dbo.Loans
 ORDER BY LoanID;

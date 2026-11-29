@@ -35,7 +35,6 @@ public class BankLoansApp {
             config.load(input);
             connectionUrl = config.getProperty("url", connectionUrl);
         } catch (IOException ex) {
-            // Използват се стандартните параметри за локалната база.
         }
     }
 
@@ -50,12 +49,12 @@ public class BankLoansApp {
         return DriverManager.getConnection(connectionUrl, credentials);
     }
 
-    // Създаване на менюто на приложението.
+ 
     public JMenuBar createMenuBar() {
         JMenuBar menuBar = new JMenuBar();
         JMenu menu;
         JMenuItem menuItem;
-        // Първо меню – Файл.
+  
         menu = new JMenu("Файл");
         menu.setMnemonic(KeyEvent.VK_F);
         menuItem = new JMenuItem("Изход", KeyEvent.VK_X);
@@ -65,7 +64,7 @@ public class BankLoansApp {
         });
         menu.add(menuItem);
         menuBar.add(menu);
-        // Второ меню – Данни.
+   
         menu = new JMenu("Данни");
         menu.setMnemonic(KeyEvent.VK_D);
         menuItem = new JMenuItem("Добавяне на кредит", KeyEvent.VK_N);
@@ -86,7 +85,7 @@ public class BankLoansApp {
             public void actionPerformed(ActionEvent e) { refreshTable(); }
         });
         menu.add(menuItem);
-        // Допълнително условие – редактиране на запис.
+  
         menuItem = new JMenuItem("Редактиране на кредит", KeyEvent.VK_E);
         menuItem.addActionListener(new ActionListener() {
             @Override
@@ -97,7 +96,7 @@ public class BankLoansApp {
         return menuBar;
     }
 
-    // Създаване на панел с таблицата и бутони за бърз достъп.
+
     public Container createContentPane() {
         JPanel contentPane = new JPanel(new BorderLayout(0, 12));
         contentPane.setBorder(BorderFactory.createEmptyBorder(16, 16, 12, 16));
@@ -145,7 +144,7 @@ public class BankLoansApp {
         panel.add(button);
     }
 
-    // SELECT – извличане на данни от таблицата Loans.
+  
     private TableModel selectData() {
         Vector<String> columnNames = new Vector<>();
         columnNames.add("ID");
@@ -156,13 +155,13 @@ public class BankLoansApp {
         columnNames.add("Срок (месеци)");
         columnNames.add("Статус");
         Vector<Vector<Object>> data = new Vector<>();
-        // Стъпки 1 и 2: Създаване на връзка и Statement.
+
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
             // Стъпка 3: Изпълнение на SQL заявка.
             String strSelect = "SELECT * FROM dbo.Loans ORDER BY LoanID";
             try (ResultSet rset = stmt.executeQuery(strSelect)) {
-                // Стъпка 4: Обработване на всеки ред от ResultSet.
+  
                 while (rset.next()) {
                     Vector<Object> currentRow = new Vector<>();
                     currentRow.add(rset.getInt("LoanID"));
@@ -179,11 +178,11 @@ public class BankLoansApp {
         } catch (SQLException ex) {
             statusLabel.setText("Грешка при връзка или SQL операция");
             JOptionPane.showMessageDialog(scrollPane, ex.toString());
-            // При грешка запазваме старите данни, ако таблицата вече съществува.
+
             if (table != null) return table.getModel();
             data.clear();
         }
-        // Стъпка 5: Ресурсите се затварят автоматично.
+
         return new DefaultTableModel(data, columnNames) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -198,7 +197,7 @@ public class BankLoansApp {
         };
     }
 
-    // Обновяване на таблицата чрез повторно изпълнение на SELECT.
+
     private void refreshTable() {
         TableModel model = selectData();
         if (model != table.getModel()) {
@@ -208,21 +207,21 @@ public class BankLoansApp {
         }
     }
 
-    // Създаване на интерфейс за въвеждане на нов кредит.
+
     private void createNew() {
         createForm(-1);
     }
 
-    // Създаване на прозорец за въвеждане или редактиране.
+
     private void createForm(int row) {
         final boolean editing = row >= 0;
         final int id = editing
                 ? Integer.parseInt(table.getModel().getValueAt(row, 0).toString()) : 0;
-        // 1. Създаване на прозореца.
+
         JFrame frame = new JFrame(editing ? "Редактиране на кредит" : "Нов кредит");
-        // 2. Настройка при затваряне.
+
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        // 3. Създаване на компонентите и добавяне в панела.
+
         JPanel contentPane = new JPanel(new GridLayout(0, 2, 8, 8));
         contentPane.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
         contentPane.add(new JLabel("Клиент:"));
@@ -287,20 +286,20 @@ public class BankLoansApp {
         contentPane.add(new JLabel(""));
         contentPane.add(bInsert);
         frame.add(contentPane);
-        // 4 и 5. Определяне на размера и показване.
+
         frame.pack();
         frame.setLocationRelativeTo(scrollPane);
         frame.setVisible(true);
     }
 
-    // DELETE – изтриване на избран ред.
+ 
     private void deleteRow() {
         int row = table.getSelectedRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(scrollPane, "Изберете кредит от таблицата.");
             return;
         }
-        // При сортиране индексът в таблицата може да е различен от този в модела.
+
         row = table.convertRowIndexToModel(row);
         int id = Integer.parseInt(table.getModel().getValueAt(row, 0).toString());
         if (JOptionPane.showConfirmDialog(scrollPane, "Изтриване на кредит №" + id + "?",
@@ -320,7 +319,7 @@ public class BankLoansApp {
         refreshTable();
     }
 
-    // INSERT – вмъкване на нов ред.
+  
     private boolean insertData(String client, String type, BigDecimal amount,
                                BigDecimal interest, int months, String status) {
         String sqlInsert = "INSERT INTO dbo.Loans "
@@ -343,7 +342,7 @@ public class BankLoansApp {
         return false;
     }
 
-    // Допълнително условие – избор на запис за редактиране.
+  
     private void editRow() {
         int row = table.getSelectedRow();
         if (row == -1) {
@@ -353,7 +352,7 @@ public class BankLoansApp {
         createForm(table.convertRowIndexToModel(row));
     }
 
-    // UPDATE – редактиране на данни в избрания ред.
+  
     private boolean updateData(int id, String client, String type, BigDecimal amount,
                                BigDecimal interest, int months, String status) {
         String sqlUpdate = "UPDATE dbo.Loans SET ClientName=?, LoanType=?, Amount=?, "
@@ -379,7 +378,7 @@ public class BankLoansApp {
         return false;
     }
 
-    // Създаване и показване на графичния интерфейс.
+
     private static void createAndShowGUI() {
         JFrame frame = new JFrame("Система за управление на банкови кредити");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
