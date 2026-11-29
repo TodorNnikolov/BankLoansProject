@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Bank Loans",
+            "request": "launch",
+            "mainClass": "BankLoansApp",
+            "cwd": "${workspaceFolder}",
+            "classPaths": [
+                "${workspaceFolder}/bin",
+                "${workspaceFolder}/lib/mssql-jdbc-13.6.0.jre11.jar"
+            ],
+            "vmArgs": "--enable-native-access=ALL-UNNAMED -Djava.library.path=C:/Users/email/jdbc-auth",
+            "shortenCommandLine": "none"
+        }
+    ]
+}
